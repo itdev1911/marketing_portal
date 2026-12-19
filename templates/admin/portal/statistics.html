@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Главная</a> › {{ title }}</div>{% endblock %}
+{% block content %}
+<div class="module"><h2>Объекты в системе</h2>
+  <table>{% for name, n in tables %}<tr><th>{{ name }}</th><td>{{ n }}</td></tr>{% endfor %}
+  <tr><th>Размер файлов хранилища</th><td>{{ storage_size|filesizeformat }}</td></tr></table></div>
+<div class="module"><h2>Пользователи по ролям</h2>
+  <table>{% for name, n in by_role %}<tr><th>{{ name }}</th><td>{{ n }}</td></tr>{% endfor %}</table></div>
+<div class="module"><h2>Активность за 7 дней</h2>
+  <table>{% for name, n in week %}<tr><th>{{ name }}</th><td>{{ n }}</td></tr>{% empty %}<tr><td>Нет событий</td></tr>{% endfor %}</table></div>
+<div class="module"><h2>Бизнес-показатели</h2>
+  <table>
+  <tr><th>Кампаний / активных</th><td>{{ d.campaigns_total }} / {{ d.active }}</td></tr>
+  <tr><th>Бюджет / расход, ₽</th><td>{{ d.budget|floatformat:0 }} / {{ d.spent|floatformat:0 }}</td></tr>
+  <tr><th>Обращений, стоимость обращения</th><td>{{ d.leads }}, {{ d.avg_cpl }} ₽</td></tr>
+  <tr><th>Конверсия клиентов в зачисление</th><td>{{ d.conversion }}%</td></tr></table></div>
+{% endblock %}

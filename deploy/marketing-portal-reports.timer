@@ -1,0 +1,11 @@
+# /etc/systemd/system/marketing-portal-reports.timer
+# Проверка расписаний каждый час (в начале часа); отчёт формируется в час, указанный в расписании.
+[Unit]
+Description=Ежечасная проверка отчётов по расписанию
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="module" style="margin-bottom:20px">
+  <h2>Разделы портала</h2>
+  <table>
+    <tr><th><a href="{% url 'admin:statistics' %}">Статистика системы</a></th><td>Сводка по данным и активности</td></tr>
+    <tr><th><a href="{% url 'admin:users' %}">Пользователи</a></th><td>Роли и блокировка</td></tr>
+    <tr><th><a href="{% url 'admin:audit' %}">Журнал аудита</a></th><td>Кто и что делал, с фильтрами</td></tr>
+    <tr><th><a href="{% url 'admin:backups' %}">Резервные копии</a></th><td>Создание и скачивание копий БД</td></tr>
+    <tr><th><a href="{% url 'admin:settings' %}">Системные настройки</a></th><td>Параметры портала</td></tr>
+  </table>
+</div>
+{{ block.super }}
+{% endblock %}

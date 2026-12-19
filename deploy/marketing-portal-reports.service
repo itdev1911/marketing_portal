@@ -1,0 +1,13 @@
+# /etc/systemd/system/marketing-portal-reports.service
+# Разовый запуск отчётов по расписанию (вызывается таймером раз в час).
+[Unit]
+Description=Отчёты по расписанию портала маркетинга
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=portal
+WorkingDirectory=/srv/marketing-portal
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
+EnvironmentFile=/srv/marketing-portal/.env
+ExecStart=/srv/marketing-portal/venv/bin/python manage.py run_scheduled_reports

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Регистрация клиента</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <p><label for="{{ field.id_for_label }}">{{ field.label }}</label><br>{{ field }}{{ field.errors }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text|safe }}</small>{% endif %}</p>
+    {% endfor %}
+    <button type="submit" class="btn">Зарегистрироваться</button>
+  </form>
+  <p class="muted">Уже есть учётная запись? <a href="{% url 'accounts:login' %}">Войти</a></p>
+</div>
+{% endblock %}

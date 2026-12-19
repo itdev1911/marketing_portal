@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>{{ object.name }}</h1>
+  {% if user.role != 'client' %}
+  <div>
+    <a class="btn" href="{% url 'campaigns:update' object.pk %}">Изменить</a>
+    <a class="btn btn-danger" href="{% url 'campaigns:delete' object.pk %}">Удалить</a>
+  </div>
+  {% endif %}
+</div>
+<div class="card">
+  <p><b>Канал:</b> {{ object.get_channel_display }}</p>
+  <p><b>Статус:</b> {{ object.get_status_display }}</p>
+  <p><b>Период:</b> {{ object.start_date|date:"d.m.Y" }} — {{ object.end_date|date:"d.m.Y" }}</p>
+  {% if show_budget %}
+    <p><b>Бюджет:</b> {{ object.budget }} ₽ · <b>Израсходовано:</b> {{ object.spent }} ₽</p>
+    <p><b>Обращений:</b> {{ object.leads_count }}{% if object.cost_per_lead %} · стоимость обращения {{ object.cost_per_lead|floatformat:2 }} ₽{% endif %}</p>
+    <p><b>Ответственный:</b> {{ object.manager.email }}</p>
+  {% endif %}
+  {% if object.description %}<p>{{ object.description|linebreaksbr }}</p>{% endif %}
+</div>
+
+{% if user.role != 'client' %}
+<div class="head-row"><h2>Задачи</h2>
+  <div><a href="{% url 'campaigns:board' %}?campaign={{ object.pk }}">Открыть на доске</a>
+  <a class="btn" href="{% url 'campaigns:task_create' object.pk %}">+ Задача</a></div></div>
+<table class="table">
+  <thead><tr><th>Задача</th><th>Исполнитель</th><th>Статус</th><th>Приоритет</th><th>Срок</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tasks %}
+    <tr>
+      <td>{{ t.title }}</td><td>{{ t.assignee.email|default:"—" }}</td>
+      <td>{{ t.get_status_display }}</td><td>{{ t.get_priority_display }}</td>
+      <td>{{ t.due_date|date:"d.m.Y"|default:"—" }}</td>
+      <td><a href="{% url 'campaigns:task_update' t.pk %}">изм.</a> · <a href="{% url 'campaigns:task_delete' t.pk %}">удал.</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="muted">Задач нет.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<p><a href="{% url 'campaigns:list' %}">← К реестру</a></p>
+{% endblock %}

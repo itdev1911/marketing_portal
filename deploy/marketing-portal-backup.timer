@@ -1,0 +1,11 @@
+# /etc/systemd/system/marketing-portal-backup.timer
+# Ежедневная копия в 03:00; Persistent — если сервер был выключен, копия создастся при включении.
+[Unit]
+Description=Ежедневное резервное копирование БД портала
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

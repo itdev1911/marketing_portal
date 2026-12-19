@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ object.full_name }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>{{ object.full_name }}</h1>
+  <div>
+    <a class="btn" href="{% url 'clients:update' object.pk %}">Изменить</a>
+    <a class="btn btn-danger" href="{% url 'clients:delete' object.pk %}">Удалить</a>
+  </div>
+</div>
+<div class="card">
+  <p><b>Email:</b> {{ object.email|default:"—" }} · <b>Телефон:</b> {{ object.phone|default:"—" }}</p>
+  <p><b>Город:</b> {{ object.city|default:"—" }} · <b>Программа:</b> {{ object.program|default:"—" }}</p>
+  <p><b>Статус:</b> {{ object.get_status_display }} · <b>Источник:</b> {{ object.get_source_display }}</p>
+  <p><b>Кампания:</b> {{ object.campaign.name|default:"—" }} · <b>Менеджер:</b> {{ object.manager.email|default:"—" }}</p>
+  <p><b>Согласие на обработку ПДн:</b> {{ object.consent_given|yesno:"да,нет" }}</p>
+  {% if object.notes %}<p>{{ object.notes|linebreaksbr }}</p>{% endif %}
+</div>
+<div class="card"><h3>История статусов</h3>
+<table class="table">
+  <thead><tr><th>Когда</th><th>Было</th><th>Стало</th><th>Кто изменил</th></tr></thead>
+  <tbody>
+  {% for ch in object.status_changes.all %}
+    <tr><td>{{ ch.changed_at|date:"d.m.Y H:i" }}</td><td>{{ ch.get_from_status_display|default:"—" }}</td>
+        <td>{{ ch.get_to_status_display }}</td><td>{{ ch.changed_by.email|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Истории нет.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<p><a href="{% url 'clients:list' %}">← К списку</a></p>
+{% endblock %}

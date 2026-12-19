@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Профиль · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Профиль</h2>
+  <p><b>Email:</b> {{ user.email }}</p>
+  <p><b>Имя:</b> {{ user.get_full_name|default:"—" }}</p>
+  <p><b>Роль:</b> {{ user.get_role_display }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Файлы · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Файловое хранилище</h1>
+  <a class="btn" href="{% url 'storage:upload' %}">+ Загрузить файл</a>
+</div>
+<form method="get" class="filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию">
+  <button class="btn" type="submit">Найти</button>
+</form>
+<table class="table">
+  <thead><tr><th>Название</th><th>Файл</th><th>Тип</th><th>Размер</th><th>Кампания</th><th>Загрузил</th><th></th></tr></thead>
+  <tbody>
+  {% for f in files %}
+    <tr>
+      <td>{{ f.title }}</td><td>{{ f.original_name }}</td><td>{{ f.mime_type }}</td>
+      <td>{{ f.size|filesizeformat }}</td><td>{{ f.campaign.name|default:"—" }}</td>
+      <td>{{ f.uploaded_by.email|default:"—" }}</td>
+      <td><a href="{% url 'storage:download' f.pk %}">Скачать</a> · <a href="{% url 'storage:delete' f.pk %}">удалить</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="muted">Файлов нет.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

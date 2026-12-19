@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Главная</a> › {{ title }}</div>{% endblock %}
+{% block content %}
+<form method="get" style="margin-bottom:12px">
+  <input type="text" name="user" value="{{ g.user }}" placeholder="email пользователя">
+  <select name="action"><option value="">Любое действие</option>{% for v, l in actions %}<option value="{{ v }}" {% if v == g.action %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <input type="text" name="object_type" value="{{ g.object_type }}" placeholder="тип объекта">
+  <input type="text" name="ip" value="{{ g.ip }}" placeholder="IP" size="14">
+  с <input type="date" name="date_from" value="{{ g.date_from }}"> по <input type="date" name="date_to" value="{{ g.date_to }}">
+  <input type="submit" value="Фильтр"> <a href="{% url 'admin:audit' %}">Сбросить</a>
+</form>
+<table>
+  <thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Объект</th><th>ID</th><th>Описание</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for r in page %}
+    <tr><td>{{ r.created_at|date:"d.m.Y H:i:s" }}</td><td>{{ r.user.email|default:"—" }}</td><td>{{ r.get_action_display }}</td>
+        <td>{{ r.object_type }}</td><td>{{ r.object_id }}</td><td>{{ r.object_repr }}</td><td>{{ r.ip_address|default:"" }}</td></tr>
+  {% empty %}<tr><td colspan="7">Записей не найдено.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p>
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&{{ keep }}">← Назад</a>{% endif %}
+  Стр. {{ page.number }} из {{ page.paginator.num_pages }} (записей: {{ page.paginator.count }})
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}&{{ keep }}">Вперёд →</a>{% endif %}
+</p>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Дашборд · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row"><h1>Дашборд</h1><a class="btn" href="{% url 'core:analytics' %}">Аналитика →</a></div>
+
+<div class="grid">
+  <div class="card kpi"><span class="muted">Кампаний</span><b>{{ d.campaigns_total }}</b><small>активных: {{ d.active }}</small></div>
+  <div class="card kpi"><span class="muted">Бюджет, ₽</span><b>{{ d.budget|floatformat:0 }}</b><small>израсходовано: {{ d.spent|floatformat:0 }}</small></div>
+  <div class="card kpi"><span class="muted">Обращений</span><b>{{ d.leads }}</b><small>стоимость: {{ d.avg_cpl }} ₽</small></div>
+  <div class="card kpi"><span class="muted">Клиентов</span><b>{{ d.clients_total }}</b><small>за 30 дней: +{{ d.clients_new_30d }}</small></div>
+  <div class="card kpi"><span class="muted">Задач в работе</span><b>{{ d.open_tasks }}</b><small>просрочено: {{ d.overdue_tasks }}</small></div>
+  <div class="card kpi"><span class="muted">Конверсия в зачисление</span><b>{{ d.conversion }}%</b></div>
+</div>
+
+<div class="grid two">
+  <div class="card"><h3>Кампании по статусам</h3>
+    {% for r in d.campaign_status %}<div class="bar-row"><span>{{ r.label }}</span><div class="bar"><span style="width: {{ r.pct }}%"></span></div><b>{{ r.n }}</b></div>{% endfor %}
+  </div>
+  <div class="card"><h3>Воронка клиентов</h3>
+    {% for r in d.funnel %}<div class="bar-row"><span>{{ r.label }}</span><div class="bar"><span style="width: {{ r.pct }}%"></span></div><b>{{ r.n }}</b></div>{% endfor %}
+  </div>
+</div>
+
+<div class="card"><h3>Мои задачи</h3>
+  {% for t in d.my_tasks %}<p>{{ t.title }} <span class="muted">— {{ t.campaign.name }}{% if t.due_date %}, срок {{ t.due_date|date:"d.m.Y" }}{% endif %}</span></p>
+  {% empty %}<p class="muted">Открытых задач нет.</p>{% endfor %}
+</div>
+
+{% if d.system %}
+<div class="card"><h3>Система</h3>
+  <p>Пользователей: <b>{{ d.system.users }}</b> (менеджеров: {{ d.system.managers }}) · Файлов: <b>{{ d.system.files }}</b> ·
+  Отчётов: <b>{{ d.system.reports }}</b> · Новых обращений: <b>{{ d.system.feedback_new }}</b></p>
+</div>
+{% endif %}
+{% endblock %}

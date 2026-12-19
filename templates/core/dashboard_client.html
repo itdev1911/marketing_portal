@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет · Портал маркетинга{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+<div class="card">
+  <h3>Ваша заявка</h3>
+  {% if d.profile %}
+    <p><b>Статус:</b> {{ d.profile.get_status_display }}</p>
+    <p><b>Интересующая программа:</b> {{ d.profile.program|default:"не указана" }}</p>
+  {% else %}<p class="muted">Карточка абитуриента ещё не создана. Свяжитесь с приёмной комиссией.</p>{% endif %}
+</div>
+<h2>Актуальные кампании вуза</h2>
+{% for c in d.campaigns %}
+  <div class="card"><a href="{{ c.get_absolute_url }}"><b>{{ c.name }}</b></a>
+  <p class="muted">{{ c.start_date|date:"d.m.Y" }} — {{ c.end_date|date:"d.m.Y" }}</p></div>
+{% empty %}<p class="muted">Сейчас активных кампаний нет.</p>{% endfor %}
+<p><a href="{% url 'feedback:create' %}">Задать вопрос отделу маркетинга</a></p>
+{% endblock %}

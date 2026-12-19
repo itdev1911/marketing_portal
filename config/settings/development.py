@@ -1,0 +1,5 @@
+"""Настройки для локальной разработки."""
+from .base import *  # noqa: F401,F403
+
+DEBUG = True
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # письма в консоль

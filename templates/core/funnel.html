@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Воронка конверсии · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row"><h1>Воронка конверсии клиентов</h1><a href="{% url 'core:analytics' %}">← Аналитика</a></div>
+
+<form method="get" class="filters">
+  {{ form.date_from.label_tag }} {{ form.date_from }}
+  {{ form.date_to.label_tag }} {{ form.date_to }}
+  {{ form.campaign }}
+  <button class="btn" type="submit">Показать</button>
+  <a href="{% url 'core:funnel' %}">Сбросить</a>
+</form>
+{{ form.non_field_errors }}{{ form.date_from.errors }}{{ form.date_to.errors }}
+<p class="muted">Клиенты, добавленные в выбранный период{% if f.total %} (всего: {{ f.total }}){% endif %}. Этап считается пройденным,
+если клиент имел этот статус или более поздний. Проценты считаются от всех клиентов и от предыдущего этапа.</p>
+
+<div class="grid">
+  <div class="card kpi"><span class="muted">Клиентов в когорте</span><b>{{ f.total }}</b></div>
+  <div class="card kpi"><span class="muted">Дошли до зачисления</span><b>{{ f.overall_conversion }}%</b></div>
+  <div class="card kpi"><span class="muted">Средний срок до зачисления</span><b>{% if f.avg_days_total is not None %}{{ f.avg_days_total }} дн.{% else %}—{% endif %}</b></div>
+  <div class="card kpi"><span class="muted">Отказ</span><b>{{ f.rejected }}</b><small>{{ f.rejected_pct }}% от когорты</small></div>
+</div>
+
+<div class="card"><h3>Воронка по этапам</h3>
+<table class="table">
+  <thead><tr><th>Этап</th><th>Дошли</th><th>% от всех</th><th></th><th>Конверсия с предыдущего этапа</th><th>Отсев</th><th>Средний срок до следующего этапа</th></tr></thead>
+  <tbody>
+  {% for r in f.rows %}
+    <tr>
+      <td>{{ r.label }}</td><td>{{ r.reached }}</td><td>{{ r.pct_total }}%</td>
+      <td style="width:22%"><div class="bar"><span style="width: {{ r.pct_total }}%"></span></div></td>
+      <td>{% if r.conversion is not None %}{{ r.conversion }}%{% else %}—{% endif %}</td>
+      <td>{% if r.lost_from_prev is not None %}{{ r.lost_from_prev }}{% else %}—{% endif %}</td>
+      <td>{% if r.avg_days_to_next is not None %}{{ r.avg_days_to_next }} дн. (до «{{ r.next_label }}»){% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+{% if f.lost %}
+<div class="card"><h3>На каком этапе клиенты ушли в отказ</h3>
+  {% for r in f.lost %}<p>{{ r.label }}: <b>{{ r.n }}</b></p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Вход · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Вход в портал</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <p><label for="{{ field.id_for_label }}">{{ field.label }}</label><br>{{ field }}{{ field.errors }}</p>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn">Войти</button>
+  </form>
+  <p class="muted">Нет учётной записи? <a href="{% url 'accounts:register' %}">Зарегистрироваться как клиент</a></p>
+</div>
+{% endblock %}

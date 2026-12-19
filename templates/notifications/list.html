@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Уведомления · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Уведомления</h1>
+  <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn" type="submit">Прочитать все</button></form>
+</div>
+{% for n in items %}
+  <div class="card">
+    <p>{% if not n.is_read %}<b>{{ n.message }}</b>{% else %}{{ n.message }}{% endif %}</p>
+    <span class="muted">{{ n.get_type_display }} · {{ n.created_at|date:"d.m.Y H:i" }}</span>
+    {% if not n.is_read %}
+    <form method="post" action="{% url 'notifications:read' n.pk %}" class="inline">{% csrf_token %}<button type="submit" class="link-dark">Отметить прочитанным</button></form>
+    {% endif %}
+  </div>
+{% empty %}<p class="muted">Уведомлений нет.</p>{% endfor %}
+{% endblock %}

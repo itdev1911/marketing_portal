@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Доска задач · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Доска задач</h1>
+  <span class="muted">Перетаскивайте карточки между колонками или меняйте статус в списке на карточке</span>
+</div>
+<form method="get" class="filters">
+  <select name="campaign">
+    <option value="">Все кампании</option>
+    {% for c in campaigns %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == campaign_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <label class="check"><input type="checkbox" name="mine" value="1" {% if mine %}checked{% endif %}> Только мои</label>
+  <button class="btn" type="submit">Показать</button>
+</form>
+<div id="board-msg" class="board-msg" role="status" aria-live="polite"></div>
+
+<div id="board" class="board" data-move-url="{% url 'campaigns:task_move' 0 %}" data-csrf="{{ csrf_token }}">
+  {% for col in columns %}
+  <section class="board-col" data-status="{{ col.status }}">
+    <h3>{{ col.label }} <span class="count">{{ col.tasks|length }}</span></h3>
+    <div class="dropzone">
+      {% for t in col.tasks %}
+      <article class="task-card" draggable="true" data-id="{{ t.pk }}" data-status="{{ t.status }}">
+        <b>{{ t.title }}</b>
+        <div class="muted"><a href="{{ t.campaign.get_absolute_url }}">{{ t.campaign.name }}</a></div>
+        <div class="meta">
+          <span class="prio prio-{{ t.priority }}">{{ t.get_priority_display }}</span>
+          {% if t.assignee %}<span>{{ t.assignee.email }}</span>{% endif %}
+          {% if t.due_date %}<span class="due{% if t.is_overdue %} overdue{% endif %}">до {{ t.due_date|date:"d.m.Y" }}</span>{% endif %}
+        </div>
+        <div class="card-actions">
+          <select class="move" aria-label="Статус задачи «{{ t.title }}»">
+            {% for value, label in statuses %}<option value="{{ value }}" {% if value == t.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <a href="{% url 'campaigns:task_update' t.pk %}">изм.</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+<script src="{% static 'js/board.js' %}"></script>
+{% endblock %}

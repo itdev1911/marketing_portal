@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Отчёты по расписанию · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Отчёты по расписанию</h1>
+  <div><a href="{% url 'reports:list' %}">← К отчётам</a> <a class="btn" href="{% url 'reports:schedule_create' %}">+ Новое расписание</a></div>
+</div>
+<p class="muted">Отчёт формируется автоматически за прошедший период (день, 7 дней или месяц), сохраняется в разделе «Отчёты»
+и отправляется получателям. Запуск выполняет команда <code>python manage.py run_scheduled_reports</code> (по таймеру раз в час).</p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Название</th><th>Отчёт</th><th>Расписание</th><th>Получатели</th><th>Следующий запуск</th><th>Последний запуск</th><th></th></tr></thead>
+  <tbody>
+  {% for s in schedules %}
+    <tr>
+      <td><b>{{ s.name }}</b>{% if not s.is_active %} <span class="muted">(выключено)</span>{% endif %}
+          {% if user.role == 'admin' %}<br><small class="muted">{{ s.owner.email }}</small>{% endif %}</td>
+      <td>{{ s.get_kind_display }}, {{ s.get_file_format_display }}</td>
+      <td>{{ s.schedule_text }}</td>
+      <td>{% for r in s.recipients.all %}{{ r.email }}{% if not forloop.last %}, {% endif %}{% empty %}{{ s.owner.email }}{% endfor %}{% if s.send_email %}<br><small class="muted">+ email</small>{% endif %}</td>
+      <td>{{ s.next_run_at|date:"d.m.Y H:i"|default:"—" }}</td>
+      <td>{{ s.last_run_at|date:"d.m.Y H:i"|default:"—" }}{% if s.last_status %}<br><small class="muted">{{ s.last_status }}</small>{% endif %}</td>
+      <td class="row-actions">
+        <form method="post" action="{% url 'reports:schedule_run' s.pk %}" class="inline">{% csrf_token %}<button class="link-dark" type="submit">Запустить сейчас</button></form> ·
+        <form method="post" action="{% url 'reports:schedule_toggle' s.pk %}" class="inline">{% csrf_token %}<button class="link-dark" type="submit">{% if s.is_active %}Выключить{% else %}Включить{% endif %}</button></form> ·
+        <a href="{% url 'reports:schedule_update' s.pk %}">изм.</a> · <a href="{% url 'reports:schedule_delete' s.pk %}">удал.</a>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="muted">Расписаний пока нет.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

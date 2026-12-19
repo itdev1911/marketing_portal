@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Аналитика · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row"><h1>Аналитика</h1>
+  <div><a class="btn" href="{% url 'core:funnel' %}">Воронка клиентов →</a> <a href="{% url 'core:home' %}">← Дашборд</a></div></div>
+
+<div class="card"><h3>Сравнение эффективности каналов</h3>
+<form method="get" class="filters">
+  {{ form.date_from.label_tag }} {{ form.date_from }}
+  {{ form.date_to.label_tag }} {{ form.date_to }}
+  <label class="check">{{ form.compare }} {{ form.compare.label }}</label>
+  <button class="btn" type="submit">Показать</button>
+  <a href="{% url 'core:analytics' %}">Сбросить</a>
+</form>
+{{ form.non_field_errors }}{{ form.date_from.errors }}{{ form.date_to.errors }}
+<p class="muted">
+  {% if ch.prorated %}Период: {{ ch.start|date:"d.m.Y"|default:"…" }} — {{ ch.end|date:"d.m.Y"|default:"…" }}. Показатели кампаний распределены
+  пропорционально числу дней, попавших в период.{% else %}За всё время (итоговые показатели кампаний).{% endif %}
+  {% if ch.compare %}Сравнение с {{ ch.prev_period.0|date:"d.m.Y" }} — {{ ch.prev_period.1|date:"d.m.Y" }}.{% endif %}
+</p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Канал</th><th>Кампаний</th><th>Бюджет, ₽</th><th>Расход, ₽</th><th>Обращений</th><th>Стоимость обращения, ₽</th>
+    {% if ch.compare %}<th>Обращений раньше</th><th>Δ обращений</th><th>Стоимость раньше, ₽</th><th>Δ стоимости</th>{% endif %}<th></th></tr></thead>
+  <tbody>
+  {% for r in ch.rows %}
+    <tr><td>{{ r.label }}</td><td>{{ r.n }}</td><td>{{ r.budget }}</td><td>{{ r.spent }}</td><td>{{ r.leads }}</td>
+        <td>{{ r.cpl|default_if_none:"—" }}</td>
+        {% if ch.compare %}
+          <td>{{ r.prev_leads }}</td>
+          <td>{% if r.leads_delta is None %}—{% else %}<span class="{% if r.leads_delta >= 0 %}up{% else %}down{% endif %}">{{ r.leads_delta|stringformat:"+.1f" }}%</span>{% endif %}</td>
+          <td>{{ r.prev_cpl|default_if_none:"—" }}</td>
+          <td>{% if r.cpl_delta is None %}—{% else %}<span class="{% if r.cpl_delta <= 0 %}up{% else %}down{% endif %}">{{ r.cpl_delta|stringformat:"+.1f" }}%</span>{% endif %}</td>
+        {% endif %}
+        <td style="width:15%"><div class="bar"><span style="width: {{ r.pct }}%"></span></div></td></tr>
+  {% empty %}<tr><td colspan="11" class="muted">Нет данных за выбранный период.</td></tr>{% endfor %}
+  {% if ch.rows %}
+    <tr class="total-row"><td><b>{{ ch.total.label }}</b></td><td>{{ ch.total.n }}</td><td>{{ ch.total.budget }}</td><td>{{ ch.total.spent }}</td>
+        <td>{{ ch.total.leads }}</td><td>{{ ch.total.cpl|default_if_none:"—" }}</td>
+        {% if ch.compare %}<td>{{ ch.total.prev_leads }}</td>
+          <td>{% if ch.total.leads_delta is None %}—{% else %}{{ ch.total.leads_delta|stringformat:"+.1f" }}%{% endif %}</td>
+          <td>{{ ch.total.prev_cpl|default_if_none:"—" }}</td>
+          <td>{% if ch.total.cpl_delta is None %}—{% else %}{{ ch.total.cpl_delta|stringformat:"+.1f" }}%{% endif %}</td>{% endif %}<td></td></tr>
+  {% endif %}
+  </tbody>
+</table></div>
+{% if ch.compare %}<p class="muted">Для стоимости обращения рост — это ухудшение, поэтому зелёным выделено снижение.</p>{% endif %}
+</div>
+
+<div class="grid two">
+  <div class="card"><h3>Самые дешёвые обращения (топ-5)</h3>
+    {% for c in a.top_campaigns %}<p><a href="{{ c.get_absolute_url }}">{{ c.name }}</a> <span class="muted">— {{ c.cpl|floatformat:2 }} ₽ за обращение</span></p>
+    {% empty %}<p class="muted">Нет данных.</p>{% endfor %}
+  </div>
+  <div class="card"><h3>Новые клиенты по месяцам</h3>
+    {% for r in a.monthly_clients %}<div class="bar-row"><span>{{ r.label }}</span><div class="bar"><span style="width: {{ r.pct }}%"></span></div><b>{{ r.n }}</b></div>
+    {% empty %}<p class="muted">Нет данных.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

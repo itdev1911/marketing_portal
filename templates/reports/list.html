@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Отчёты · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Отчёты</h1>
+  <div><a href="{% url 'reports:schedules' %}">Отчёты по расписанию</a>
+  <a class="btn" href="{% url 'reports:create' %}">+ Сформировать отчёт</a></div>
+</div>
+<table class="table">
+  <thead><tr><th>Название</th><th>Формат</th><th>Период</th><th>Автор</th><th>Сформирован</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+    <tr>
+      <td>{{ r.title }}</td><td>{{ r.get_file_format_display }}</td>
+      <td>{% if r.period_start or r.period_end %}{{ r.period_start|date:"d.m.Y" }} — {{ r.period_end|date:"d.m.Y" }}{% else %}всё время{% endif %}</td>
+      <td>{{ r.created_by.email }}</td><td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+      <td><a href="{% url 'reports:download' r.pk %}">Скачать</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="muted">Отчётов пока нет.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

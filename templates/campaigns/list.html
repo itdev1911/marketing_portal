@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Кампании · Портал маркетинга{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Реестр рекламных кампаний</h1>
+  {% if user.role != 'client' %}<a class="btn" href="{% url 'campaigns:create' %}">+ Новая кампания</a>{% endif %}
+</div>
+<form method="get" class="filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию">
+  <select name="status">
+    <option value="">Все статусы</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Найти</button>
+</form>
+<table class="table">
+  <thead><tr><th>Название</th><th>Канал</th><th>Статус</th><th>Период</th>
+    {% if show_budget %}<th>Бюджет, ₽</th><th>Расход, ₽</th><th>Менеджер</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for c in object_list %}
+    <tr>
+      <td><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></td>
+      <td>{{ c.get_channel_display }}</td>
+      <td>{{ c.get_status_display }}</td>
+      <td>{{ c.start_date|date:"d.m.Y" }} — {{ c.end_date|date:"d.m.Y" }}</td>
+      {% if show_budget %}<td>{{ c.budget }}</td><td>{{ c.spent }}</td><td>{{ c.manager.email }}</td>{% endif %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="muted">Кампаний не найдено.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "_pager.html" %}
+{% endblock %}

@@ -1,0 +1,14 @@
+# Зависимости портала отдела маркетинга (ВКР). Версии зафиксированы.
+Django==4.2.30
+psycopg2-binary==2.9.13
+redis==8.1.0
+django-redis==6.0.0
+openpyxl==3.1.5
+python-docx==1.2.0
+pandas==3.1.1
+python-dotenv==1.2.4
+gunicorn==27.0.1
+# Тестирование
+pytest==9.2.0
+pytest-django==4.14.0
+coverage==7.17.4

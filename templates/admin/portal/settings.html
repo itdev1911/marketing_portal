@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Главная</a> › {{ title }}</div>{% endblock %}
+{% block content %}
+<form method="post">{% csrf_token %}
+  {{ formset.management_form }}
+  <table>
+    <thead><tr><th>Ключ</th><th>Описание</th><th>Значение</th></tr></thead>
+    <tbody>
+    {% for f in formset %}
+      <tr><td>{{ f.instance.key }}</td><td>{{ f.instance.description }}</td><td>{{ f.id }}{{ f.value }}{{ f.value.errors }}</td></tr>
+    {% empty %}<tr><td colspan="3">Настроек пока нет. <a href="{% url 'admin:core_systemsetting_add' %}">Добавить</a></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if formset.forms %}<p><input type="submit" value="Сохранить"> · <a href="{% url 'admin:core_systemsetting_add' %}">Добавить настройку</a></p>{% endif %}
+</form>
+{% endblock %}
